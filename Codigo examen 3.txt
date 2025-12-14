@@ -1,0 +1,161 @@
+#include <iostream>
+#include <windows.h>
+#include <string>
+
+using namespace std;
+
+// ===== GOTOOXY =====
+void gotoxy(int x, int y) {
+    HANDLE hcon = GetStdHandle(STD_OUTPUT_HANDLE);
+    COORD dwPos;
+    dwPos.X = x;
+    dwPos.Y = y;
+    SetConsoleCursorPosition(hcon, dwPos);
+}
+
+// ===== MATRICES =====
+string tareas[8][11];
+bool celda[8][11];
+
+// ===== INICIALIZAR =====
+void inicializar() {
+    for (int i = 0; i < 8; i++) {
+        for (int j = 0; j < 11; j++) {
+            tareas[i][j] = "";
+            celda[i][j] = false;
+        }
+    }
+
+    // ===== CRONOGRAMA =====
+    celda[0][0] = true;              // Asignación responsables - Semana 1
+    celda[1][1] = true;              // Diagnóstico - Semana 2
+    celda[2][2] = true;              // Diseño - Semana 3
+    celda[3][2] = true;              // Calendario - Semana 3
+
+    for (int s = 3; s <= 7; s++)          // Ejecución - Semanas 4 a 8
+        celda[4][s] = true;
+
+    celda[5][8] = true;               // Evaluación - Semana 9
+    celda[6][9] = true;               // Reunión - Semana 10
+    celda[7][10] = true;              // Comunicación - Semana 11
+}
+
+// ===== MOSTRAR CRONOGRAMA =====
+void mostrarCronograma() {
+    system("cls");
+
+    gotoxy(5,1);
+    cout << "CRONOGRAMA DE GESTION DE RESIDUOS";
+
+    string actividades[8] = {
+        "Asignacion responsables",
+        "Analisis situacion inicial",
+        "Diseno",
+        "Calendario",
+        "Ejecucion",
+        "Analisis situacion actual",
+        "Reunion evaluacion",
+        "Comunicacion resultados"
+    };
+
+    // Encabezado semanas
+    int x = 35;
+    for (int s = 1; s <= 11; s++) {
+        gotoxy(x,3);
+        cout << "S" << s;
+        x += 5;
+    }
+
+    // Filas
+    for (int i = 0; i < 8; i++) {
+        gotoxy(5,5+i);
+        cout << actividades[i];
+
+        x = 35;
+        for (int j = 0; j < 11; j++) {
+            gotoxy(x,5+i);
+            if (celda[i][j]) {
+                if (tareas[i][j] == "")
+                    cout << "[ A ]";
+                else
+                    cout << "[ X ]";
+            } else {
+                cout << "[   ]";
+            }
+            x += 5;
+        }
+    }
+
+    gotoxy(5,15);
+    cout << "[A] Disponible   [X] Con tarea";
+}
+
+// ===== AGREGAR TAREA =====
+void agregarTarea() {
+    int fila, semana;
+    string desc;
+
+    cout << "\nFila (1-8): ";
+    cin >> fila;
+    cout << "Semana (1-11): ";
+    cin >> semana;
+    cin.ignore();
+
+    fila--; semana--;
+
+    if (fila < 0 || fila > 7 || semana < 0 || semana > 10) {
+        cout << "Posicion invalida.\n";
+        return;
+    }
+
+    if (!celda[fila][semana]) {
+        cout << "Esa casilla no esta habilitada.\n";
+        return;
+    }
+
+    cout << "Descripcion: ";
+    getline(cin, desc);
+    tareas[fila][semana] = desc;
+
+    cout << "Tarea agregada correctamente.\n";
+}
+
+// ===== CONSULTAR SEMANA =====
+void consultarSemana() {
+    int semana;
+    cout << "\nSemana (1-11): ";
+    cin >> semana;
+    semana--;
+
+    cout << "\nTareas:\n";
+    for (int i = 0; i < 8; i++) {
+        if (tareas[i][semana] != "")
+            cout << "- " << tareas[i][semana] << endl;
+    }
+}
+
+// ===== MENU =====
+void menu() {
+    int op;
+    do {
+        mostrarCronograma();
+        cout << "\n\n1. Agregar tarea";
+        cout << "\n2. Consultar por semana";
+        cout << "\n3. Salir";
+        cout << "\nOpcion: ";
+        cin >> op;
+
+        switch (op) {
+            case 1: agregarTarea(); break;
+            case 2: consultarSemana(); break;
+        }
+        system("pause");
+    } while (op != 3);
+}
+
+// ===== MAIN =====
+int main() {
+    inicializar();
+    menu();
+    return 0;
+}
